@@ -85,6 +85,14 @@ html{scroll-behavior:smooth}
 @keyframes spOut{to{opacity:0;visibility:hidden;transform:scale(1.04)}}
 .ns #splash{display:none}
 @media (prefers-reduced-motion:reduce){#splash{display:none}}
+.ins{position:relative;margin:0 0 14px;padding:14px 44px 14px 16px;border-radius:14px;background:var(--card);font-size:15px}
+.ins[hidden]{display:none}
+.ins b{display:block;margin-bottom:4px}
+.ins ol{margin:6px 0 0;padding-left:20px}.ins li{margin:2px 0}
+.ins .x{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer}
+.ins .go{margin-top:10px;border:0;border-radius:10px;background:var(--good);color:#fff;font:inherit;font-weight:600;padding:0 16px;min-height:44px;cursor:pointer}
+.sh{display:inline-block;vertical-align:-3px}
+.ft button{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;padding:0;cursor:pointer}
 </style>
 <script>try{if(sessionStorage.getItem('lspSplash'))document.documentElement.classList.add('ns');sessionStorage.setItem('lspSplash','1')}catch(e){}</script>
 </head>
@@ -93,6 +101,12 @@ html{scroll-behavior:smooth}
 <main>
 <h1><img src="icon.svg" alt="">Laden statt Parken<a class="up" href="#tip" aria-label="Zur Unterstützung springen">Unterstützen ↓</a></h1>
 
+<aside class="ins" id="ins" hidden>
+  <button class="x" id="insx" type="button" aria-label="Hinweis schließen">✕</button>
+  <b>Als App aufs Handy holen</b>
+  <div id="insI"><ol><li>In Safari auf <svg class="sh" width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-label="Teilen-Symbol"><path d="M8 11V1M4.5 4.5 8 1l3.5 3.5M5 7H2.5v9.5h11V7H11"/></svg> <em>Teilen</em> tippen (ggf. erst auf <em>•••</em>)</li><li><em>Zum Home-Bildschirm</em> wählen</li><li>Auf <em>Hinzufügen</em> tippen</li></ol></div>
+  <div id="insA" hidden><span id="insAt">In Chrome oben rechts auf <em>⋮</em> tippen und <em>App installieren</em> bzw. <em>Zum Startbildschirm hinzufügen</em> wählen.</span><br><button class="go" id="insgo" type="button" hidden>Jetzt installieren</button></div>
+</aside>
 <section class="v" id="v" aria-live="polite">
   <div class="t" id="vt">–</div>
   <div class="big" id="vb">–</div>
@@ -115,7 +129,7 @@ html{scroll-behavior:smooth}
 <div class="be" id="be"></div>
 <a class="tip" id="tip" href="https://ko-fi.com/ladenstattparken" target="_blank" rel="noopener">Gefällt dir die App? <b>Hilf mit, sie in den App Store zu bringen ⚡</b></a>
 <footer class="ft">Schätzung ohne Gewähr. Tarife und Parkregeln bitte vor Ort prüfen.<br>
-<a href="datenschutz.html">Datenschutz</a> · Kontakt: ladenstattparken@gmail.com · © 2026</footer>
+<button type="button" id="insopen">App installieren</button> · <a href="datenschutz.html">Datenschutz</a> · Kontakt: ladenstattparken@gmail.com · © 2026</footer>
 </main>
 
 <script>
@@ -198,6 +212,23 @@ for(const id of ['pu','du','ph'])$(id).addEventListener('click',e=>{
   setSeg(id,nh);save();calc()});
 $('f').addEventListener('submit',e=>e.preventDefault());
 setTimeout(()=>{const sp=document.getElementById('splash');if(sp)sp.remove()},2200);
+// Installationshinweis: nur im Browser, nicht in der installierten App
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ua=navigator.userAgent,isIOS=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document),isAnd=/Android/.test(ua);
+let deferred=null;
+function showIns(force){
+  if(standalone&&!force)return;
+  $('insI').hidden=isAnd&&!isIOS;$('insA').hidden=!(isAnd&&!isIOS);
+  if(!isIOS&&!isAnd){$('insI').hidden=false;$('insA').hidden=false}
+  $('insgo').hidden=!deferred;$('ins').hidden=false;
+}
+let insOff=false;try{insOff=localStorage.getItem('lspInsOff')==='1'}catch(e){}
+if(!standalone&&!insOff&&(isIOS||isAnd))showIns();
+$('insx').addEventListener('click',()=>{$('ins').hidden=true;try{localStorage.setItem('lspInsOff','1')}catch(e){}});
+$('insopen').addEventListener('click',()=>{showIns(true);$('ins').scrollIntoView({block:'center'})});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('insgo').hidden=false});
+$('insgo').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('ins').hidden=true});
+addEventListener('appinstalled',()=>{$('ins').hidden=true});
 calc();
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const had=!!navigator.serviceWorker.controller;let done=false;
