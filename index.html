@@ -66,11 +66,25 @@ tr.sum td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 .ft{margin-top:28px;font-size:13px;color:var(--mute);text-align:center;line-height:1.6}
 .ft a{color:inherit}
 @media (prefers-reduced-motion:reduce){.v{transition:none}}
+h1{display:flex;align-items:center;gap:10px}
+h1 img{width:30px;height:30px;border-radius:8px;flex:none}
+/* Startbild: Logo, dann Titel, dann Übergang in die App */
+#splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:var(--bg);animation:spOut .4s ease 1.5s forwards;pointer-events:none}
+#splash img{width:120px;height:120px;border-radius:28px;box-shadow:0 12px 32px rgba(11,122,75,.28);animation:spPop .55s cubic-bezier(.2,.9,.3,1.3) both}
+#splash div{font-size:26px;font-weight:700;letter-spacing:-.01em;opacity:0;animation:spTxt .45s ease .45s forwards}
+#splash span{font-weight:400;color:var(--mute)}
+@keyframes spPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes spTxt{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+@keyframes spOut{to{opacity:0;visibility:hidden;transform:scale(1.04)}}
+.ns #splash{display:none}
+@media (prefers-reduced-motion:reduce){#splash{display:none}}
 </style>
+<script>try{if(sessionStorage.getItem('lspSplash'))document.documentElement.classList.add('ns');sessionStorage.setItem('lspSplash','1')}catch(e){}</script>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><img src="icon.svg" alt=""><div>Laden <span>statt</span> Parken</div></div>
 <main>
-<h1>Laden statt Parken</h1>
+<h1><img src="icon.svg" alt="">Laden statt Parken</h1>
 
 <section class="v" id="v" aria-live="polite">
   <div class="t" id="vt">–</div>
@@ -175,6 +189,7 @@ for(const id of ['pu','du','ph'])$(id).addEventListener('click',e=>{
   if(id==='du'&&nh!==U.du){const d=val('dur');if(isFinite(d))$('dur').value=num(d*U.du/nh,2)}
   setSeg(id,nh);save();calc()});
 $('f').addEventListener('submit',e=>e.preventDefault());
+setTimeout(()=>{const sp=document.getElementById('splash');if(sp)sp.remove()},2200);
 calc();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
