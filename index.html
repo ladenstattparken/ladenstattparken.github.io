@@ -14,13 +14,13 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Laden statt Parken</title>
-<meta name="claude:search" content="Kleiner Rechner für Elektroautos: vergleicht öffentliches Laden während eines Stadtbesuchs mit einer Parkhausgebühr. Abgezogen wird, was derselbe Strom zu Hause gekostet hätte; der Mehrpreis gilt als effektive Parkgebühr. Startgebühr, Ladestrom in Ampere (1- oder 3-phasig), Parkhausgebühr pro Minute, halbe Stunde oder Stunde, Parkdauer in Minuten oder Stunden. Große Ergebniszahl mit klarem Urteil, wenige Eingabefelder, für das iPhone gestaltet.">
+<meta name="claude:search" content="Kleiner Rechner für Elektroautos: vergleicht öffentliches Laden während eines Stadtbesuchs mit einer normalen Parkgebühr. Abgezogen wird, was derselbe Strom zu Hause gekostet hätte; der Mehrpreis gilt als effektive Parkgebühr. Startgebühr, Ladestrom in Ampere (1- oder 3-phasig), Parkgebühr pro Minute, halbe Stunde oder Stunde, Parkdauer in Minuten oder Stunden. Große Ergebniszahl mit klarem Urteil, wenige Eingabefelder, für das iPhone gestaltet.">
 <style>
 /*
 VOICE: ruhig, sachlich, ein Werkzeug für den Parkplatz.
 IDEA: Ein Parkschein-Automat, der eine einzige ehrliche Zahl ausgibt.
 PICTURE: Das Urteil groß oben – Ersparnis oder Mehrkosten –, darunter die Rechnung als Bon.
-COLOUR and TYPE: Weiß, Tinte, Grün für „lohnt sich“, Rot für „Parkhaus günstiger“; Helvetica Neue.
+COLOUR and TYPE: Weiß, Tinte, Grün für „lohnt sich“, Rot für „Parken günstiger“; Helvetica Neue.
 LAYOUT: Eine Spalte, Urteil, Eingaben, Aufschlüsselung.
 */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0f1112);--card:light-dark(#f4f4f2,#1b1e20);--ink:light-dark(#141618,#eef0f1);--mute:light-dark(#6b7075,#9aa1a6);--rule:light-dark(#e2e2df,#2a2e31);--good:light-dark(#0b7a4b,#3fcf8e);--bad:light-dark(#c2361d,#ff7a5c);--goodbg:light-dark(#e6f4ec,#10281d);--badbg:light-dark(#fbe9e4,#2e1712)}
@@ -102,7 +102,7 @@ html{scroll-behavior:smooth}
 <form id="f" autocomplete="off">
   <label><span>Öffentlicher Strom</span><div class="f"><input id="pub" inputmode="decimal" value="0,42"><span class="u">€/kWh</span></div></label>
   <label><span>Startgebühr</span><div class="f"><input id="start" inputmode="decimal" value="1,00"><span class="u">€</span></div></label>
-  <div class="box w"><span>Parkhaus (€ pro …)</span><div class="f r"><input id="park" inputmode="decimal" value="3,50" aria-label="Parkhausgebühr in Euro"><div class="seg" id="pu"><button type="button" data-h="0.016666666666666666">Min.</button><button type="button" data-h="0.5">½ Std.</button><button type="button" data-h="1">Std.</button></div></div></div>
+  <div class="box w"><span>Parkgebühr (€ pro …)</span><div class="f r"><input id="park" inputmode="decimal" value="3,50" aria-label="Parkgebühr in Euro"><div class="seg" id="pu"><button type="button" data-h="0.016666666666666666">Min.</button><button type="button" data-h="0.5">½ Std.</button><button type="button" data-h="1">Std.</button></div></div></div>
   <div class="box w"><span>Parkdauer</span><div class="f r"><input id="dur" inputmode="decimal" value="2" aria-label="Parkdauer"><div class="seg" id="du"><button type="button" data-h="0.016666666666666666">Min.</button><button type="button" data-h="1">Std.</button></div></div></div>
   <div class="box w"><span>Ladestrom am Auto</span><div class="f r"><b class="amp" id="ampv">6 A</b><div class="seg" id="ph"><button type="button" data-h="1">1-phasig</button><button type="button" data-h="3">3-phasig</button></div></div>
     <input type="range" id="amp" min="5" max="16" step="1" value="6" aria-label="Ladestrom in Ampere"></div>
@@ -155,9 +155,9 @@ function calc(){
   const diff=garage-fee;                   // >0: Laden günstiger
   const r=x=>Math.round(x*100)/100;
 
-  if(r(diff)>0){v.className='v good';$('vt').textContent='Laden lohnt sich';$('vb').textContent=eur.format(diff);$('vs').textContent='gespart gegenüber dem Parkhaus';}
-  else if(r(diff)<0){v.className='v bad';$('vt').textContent='Parkhaus ist günstiger';$('vb').textContent=eur.format(-diff);$('vs').textContent='Mehrkosten durch öffentliches Laden';}
-  else{v.className='v';$('vt').textContent='Gleichstand';$('vb').textContent=eur.format(0);$('vs').textContent='Laden und Parkhaus kosten gleich viel';}
+  if(r(diff)>0){v.className='v good';$('vt').textContent='Laden lohnt sich';$('vb').textContent=eur.format(diff);$('vs').textContent='gespart gegenüber normalem Parken';}
+  else if(r(diff)<0){v.className='v bad';$('vt').textContent='Normales Parken ist günstiger';$('vb').textContent=eur.format(-diff);$('vs').textContent='Mehrkosten durch öffentliches Laden';}
+  else{v.className='v';$('vt').textContent='Gleichstand';$('vb').textContent=eur.format(0);$('vs').textContent='Laden und Parken kosten gleich viel';}
 
   $('hint').textContent=manual?'Eigener kWh-Wert wird verwendet. Feld leeren für Schätzung aus Ladestrom × Parkdauer.':'Geladene Energie = Ladeleistung × Parkdauer. Eigener kWh-Wert ersetzt die Schätzung.';
 
@@ -169,18 +169,18 @@ function calc(){
     ['Gleicher Strom zu Hause',`${num(e)} kWh × ${eur.format(home)}`,'− '+eur.format(homeCost)],
     ['Effektive Parkgebühr','Mehrpreis gegenüber zu Hause',eur.format(fee),'sum'],
     ['Pro Stunde','',eur.format(perH)],
-    ['Parkhaus',`${num(h/U.pu,2)} × ${eur.format(parkIn)} pro ${uName(U.pu)}`,eur.format(garage)],
-    [diff>=0?'Ersparnis':'Mehrkosten','gegenüber Parkhaus',eur.format(Math.abs(diff)),'sum']
+    ['Parkgebühr',`${num(h/U.pu,2)} × ${eur.format(parkIn)} pro ${uName(U.pu)}`,eur.format(garage)],
+    [diff>=0?'Ersparnis':'Mehrkosten','gegenüber normalem Parken',eur.format(Math.abs(diff)),'sum']
   ];
   $('t').innerHTML=rows.map(([a,b,c,cl])=>`<tr${cl?` class="${cl}"`:''}><td>${a}${b?`<small>${b}</small>`:''}</td><td>${c}</td></tr>`).join('');
 
-  // Grenze: Startgebühr + kWh × Aufpreis = Parkhaus
+  // Grenze: Startgebühr + kWh × Aufpreis = Parkgebühr
   const spread=pub-home, ph=U.ph===3?'3-phasig':'1-phasig';
   let be;
   if(spread<=0) be=`<b>Mehr laden spart</b>Öffentlicher Strom ist nicht teurer als zu Hause. Jede kWh macht das Laden günstiger – Ladestrom ruhig hoch.`;
   else{
     const eMax=(garage-start)/spread;
-    if(eMax<=0) be=`<b>Parkhaus immer günstiger</b>Schon die Startgebühr (${eur.format(start)}) ist höher als das Parkhaus (${eur.format(garage)}).`;
+    if(eMax<=0) be=`<b>Normales Parken immer günstiger</b>Schon die Startgebühr (${eur.format(start)}) ist höher als die Parkgebühr (${eur.format(garage)}).`;
     else{
       const kwMax=eMax/h, aMax=kwMax*1000/(U.ph*V);
       be=`Lohnt sich bis <b>${num(eMax)} kWh ≈ ${num(kwMax)} kW</b>`+
