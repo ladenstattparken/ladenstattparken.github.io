@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Laden/Parken">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1112" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Laden statt Parken</title>
+<meta name="claude:search" content="Kleiner Rechner für Elektroautos: vergleicht öffentliches Laden während eines Stadtbesuchs mit einer Parkhausgebühr. Abgezogen wird, was derselbe Strom zu Hause gekostet hätte; der Mehrpreis gilt als effektive Parkgebühr. Startgebühr, Ladestrom in Ampere (1- oder 3-phasig), Parkhausgebühr pro Minute, halbe Stunde oder Stunde, Parkdauer in Minuten oder Stunden. Große Ergebniszahl mit klarem Urteil, wenige Eingabefelder, für das iPhone gestaltet.">
+<style>
+/*
+VOICE: ruhig, sachlich, ein Werkzeug für den Parkplatz.
+IDEA: Ein Parkschein-Automat, der eine einzige ehrliche Zahl ausgibt.
+PICTURE: Das Urteil groß oben – Ersparnis oder Mehrkosten –, darunter die Rechnung als Bon.
+COLOUR and TYPE: Weiß, Tinte, Grün für „lohnt sich“, Rot für „Parkhaus günstiger“; Helvetica Neue.
+LAYOUT: Eine Spalte, Urteil, Eingaben, Aufschlüsselung.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1112);--card:light-dark(#f4f4f2,#1b1e20);--ink:light-dark(#141618,#eef0f1);--mute:light-dark(#6b7075,#9aa1a6);--rule:light-dark(#e2e2df,#2a2e31);--good:light-dark(#0b7a4b,#3fcf8e);--bad:light-dark(#c2361d,#ff7a5c);--goodbg:light-dark(#e6f4ec,#10281d);--badbg:light-dark(#fbe9e4,#2e1712)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;background:var(--bg);color:var(--ink);font:16px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:520px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+h1{font-size:20px;font-weight:700;margin:4px 0 16px}
+.v{border-radius:20px;padding:22px 20px;background:var(--card);transition:background .25s}
+.v.good{background:var(--goodbg)}.v.bad{background:var(--badbg)}
+.v .t{font-size:17px;font-weight:700}
+.v.good .t,.v.good .big{color:var(--good)}.v.bad .t,.v.bad .big{color:var(--bad)}
+.big{font-size:clamp(44px,14vw,64px);font-weight:700;line-height:1.05;letter-spacing:-.02em;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.v .s{color:var(--mute);font-size:15px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+label{display:block;background:var(--card);border-radius:14px;padding:10px 14px 8px}
+.w{grid-column:1/-1}
+label span{display:block;font-size:13px;color:var(--mute)}
+.f{display:flex;align-items:baseline;gap:6px}
+input{width:100%;border:0;background:none;color:var(--ink);font-family:inherit;font-size:22px;font-weight:600;line-height:1.3;padding:2px 0;outline:none;font-variant-numeric:tabular-nums}
+input::placeholder{color:var(--mute);font-weight:400}
+label:focus-within{box-shadow:0 0 0 2px var(--ink)}
+.u{color:var(--mute);font-size:15px;white-space:nowrap}
+.box{background:var(--card);border-radius:14px;padding:10px 14px 8px}
+.box:focus-within{box-shadow:0 0 0 2px var(--ink)}
+.box span{display:block;font-size:13px;color:var(--mute)}
+.r{align-items:center;gap:10px}
+.seg{display:flex;flex:none;background:var(--bg);border-radius:10px;padding:2px}
+.seg button{border:0;background:none;color:var(--mute);font-family:inherit;font-size:14px;padding:0 11px;min-height:40px;border-radius:8px;white-space:nowrap;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.amp{flex:1;font-size:22px;font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap}
+.amp small{font-size:15px;font-weight:400;color:var(--mute)}
+input[type=range]{display:block;width:100%;height:36px;margin:4px 0 0;padding:0;accent-color:var(--ink)}
+.hint{grid-column:1/-1;font-size:13px;color:var(--mute);margin:-4px 2px 0}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td{padding:11px 0;border-bottom:1px solid var(--rule);vertical-align:baseline}
+td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+td small{display:block;color:var(--mute);font-size:13px}
+tr.sub td{font-weight:600}
+tr.sum td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+.be{margin-top:18px;background:var(--card);border-radius:14px;padding:14px 16px;font-size:15px}
+.be b{font-size:22px;display:block;font-variant-numeric:tabular-nums}
+.ft{margin-top:28px;font-size:13px;color:var(--mute);text-align:center;line-height:1.6}
+.ft a{color:inherit}
+@media (prefers-reduced-motion:reduce){.v{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Laden statt Parken</h1>
+
+<section class="v" id="v" aria-live="polite">
+  <div class="t" id="vt">–</div>
+  <div class="big" id="vb">–</div>
+  <div class="s" id="vs"></div>
+</section>
+
+<form id="f" autocomplete="off">
+  <label><span>Öffentlicher Strom</span><div class="f"><input id="pub" inputmode="decimal" value="0,42"><span class="u">€/kWh</span></div></label>
+  <label><span>Startgebühr</span><div class="f"><input id="start" inputmode="decimal" value="1,00"><span class="u">€</span></div></label>
+  <div class="box w"><span>Parkhaus (€ pro …)</span><div class="f r"><input id="park" inputmode="decimal" value="3,50" aria-label="Parkhausgebühr in Euro"><div class="seg" id="pu"><button type="button" data-h="0.016666666666666666">Min.</button><button type="button" data-h="0.5">½ Std.</button><button type="button" data-h="1">Std.</button></div></div></div>
+  <div class="box w"><span>Parkdauer</span><div class="f r"><input id="dur" inputmode="decimal" value="2" aria-label="Parkdauer"><div class="seg" id="du"><button type="button" data-h="0.016666666666666666">Min.</button><button type="button" data-h="1">Std.</button></div></div></div>
+  <div class="box w"><span>Ladestrom am Auto</span><div class="f r"><b class="amp" id="ampv">6 A</b><div class="seg" id="ph"><button type="button" data-h="1">1-phasig</button><button type="button" data-h="3">3-phasig</button></div></div>
+    <input type="range" id="amp" min="5" max="16" step="1" value="6" aria-label="Ladestrom in Ampere"></div>
+  <label><span>Strom zu Hause</span><div class="f"><input id="home" inputmode="decimal" value="0,32"><span class="u">€/kWh</span></div></label>
+  <label><span>Geladen (optional)</span><div class="f"><input id="kwh" inputmode="decimal" placeholder="auto"><span class="u">kWh</span></div></label>
+  <p class="hint" id="hint">Geladene Energie = Ladeleistung × Parkdauer. Eigener kWh-Wert ersetzt die Schätzung.</p>
+</form>
+
+<table id="t"></table>
+<div class="be" id="be"></div>
+<footer class="ft">Schätzung ohne Gewähr. Tarife und Parkregeln bitte vor Ort prüfen.<br>
+<a href="datenschutz.html">Datenschutz</a> · Kontakt: ladenstattparken@gmail.com · © 2026</footer>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const eur=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'});
+const num=(x,d=1)=>new Intl.NumberFormat('de-DE',{maximumFractionDigits:d}).format(x);
+const val=id=>{const s=$(id).value.trim().replace(/\s/g,'').replace(',','.');return s===''?NaN:Number(s)};
+const KEY='ladeparken.v1',SAVED=['home','park'];
+const U={pu:1,du:1,ph:3};
+const uName=h=>h<0.1?'Min.':h===0.5?'½ Std.':'Std.';
+const setSeg=(id,h)=>{U[id]=h;for(const b of $(id).children)b.setAttribute('aria-pressed',String(Number(b.dataset.h)===h))};
+const V=230, kwOf=a=>a*U.ph*V/1000;      // Ladeleistung aus Ampere und Phasen
+
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k of SAVED)if(s[k])$(k).value=s[k];if(s.pu)U.pu=s.pu;if(s.du)U.du=s.du;if(s.ph)U.ph=s.ph;if(s.amp)$('amp').value=s.amp}catch(e){}
+if(U.du<0.1&&$('dur').value==='2')$('dur').value='120';
+setSeg('pu',U.pu);setSeg('du',U.du);setSeg('ph',U.ph);
+
+function save(){try{const o={pu:U.pu,du:U.du,ph:U.ph,amp:$('amp').value};for(const k of SAVED)o[k]=$(k).value;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+
+function calc(){
+  const pub=val('pub'),start=isFinite(val('start'))?val('start'):0,home=val('home'),parkIn=val('park'),durIn=val('dur'),man=val('kwh');
+  const amp=Number($('amp').value),kw=kwOf(amp);
+  $('ampv').innerHTML=`${amp} A <small>≈ ${num(kw)} kW</small>`;
+  const park=parkIn/U.pu,h=durIn*U.du;   // € pro Stunde, Stunden
+  const v=$('v');
+  if([pub,home,park,h,start].some(x=>!isFinite(x)||x<0)||h===0){
+    v.className='v';$('vt').textContent='Eingaben prüfen';$('vb').textContent='–';$('vs').textContent='';$('t').innerHTML='';$('be').textContent='';return;
+  }
+  const manual=isFinite(man)&&man>=0;
+  const e=manual?man:kw*h;                 // geladene kWh
+  const paid=start+e*pub;                  // Zahlung an Ladeanbieter
+  const homeCost=e*home;                   // hätte zu Hause gekostet
+  const fee=paid-homeCost;                 // effektive Parkgebühr = Mehrpreis
+  const perH=fee/h;
+  const garage=park*h;
+  const diff=garage-fee;                   // >0: Laden günstiger
+  const r=x=>Math.round(x*100)/100;
+
+  if(r(diff)>0){v.className='v good';$('vt').textContent='Laden lohnt sich';$('vb').textContent=eur.format(diff);$('vs').textContent='gespart gegenüber dem Parkhaus';}
+  else if(r(diff)<0){v.className='v bad';$('vt').textContent='Parkhaus ist günstiger';$('vb').textContent=eur.format(-diff);$('vs').textContent='Mehrkosten durch öffentliches Laden';}
+  else{v.className='v';$('vt').textContent='Gleichstand';$('vb').textContent=eur.format(0);$('vs').textContent='Laden und Parkhaus kosten gleich viel';}
+
+  $('hint').textContent=manual?'Eigener kWh-Wert wird verwendet. Feld leeren für Schätzung aus Ladestrom × Parkdauer.':'Geladene Energie = Ladeleistung × Parkdauer. Eigener kWh-Wert ersetzt die Schätzung.';
+
+  const rows=[
+    ['Geladene Energie',manual?'manuell eingegeben':`${num(kw)} kW × ${num(h,2)} Std.`,num(e)+' kWh'],
+    ['Startgebühr','',eur.format(start)],
+    ['Strom an der Säule',`${num(e)} kWh × ${eur.format(pub)}`,eur.format(e*pub)],
+    ['Zahlung an Ladeanbieter','',eur.format(paid),'sub'],
+    ['Gleicher Strom zu Hause',`${num(e)} kWh × ${eur.format(home)}`,'− '+eur.format(homeCost)],
+    ['Effektive Parkgebühr','Mehrpreis gegenüber zu Hause',eur.format(fee),'sum'],
+    ['Pro Stunde','',eur.format(perH)],
+    ['Parkhaus',`${num(h/U.pu,2)} × ${eur.format(parkIn)} pro ${uName(U.pu)}`,eur.format(garage)],
+    [diff>=0?'Ersparnis':'Mehrkosten','gegenüber Parkhaus',eur.format(Math.abs(diff)),'sum']
+  ];
+  $('t').innerHTML=rows.map(([a,b,c,cl])=>`<tr${cl?` class="${cl}"`:''}><td>${a}${b?`<small>${b}</small>`:''}</td><td>${c}</td></tr>`).join('');
+
+  // Grenze: Startgebühr + kWh × Aufpreis = Parkhaus
+  const spread=pub-home, ph=U.ph===3?'3-phasig':'1-phasig';
+  let be;
+  if(spread<=0) be=`<b>Mehr laden spart</b>Öffentlicher Strom ist nicht teurer als zu Hause. Jede kWh macht das Laden günstiger – Ladestrom ruhig hoch.`;
+  else{
+    const eMax=(garage-start)/spread;
+    if(eMax<=0) be=`<b>Parkhaus immer günstiger</b>Schon die Startgebühr (${eur.format(start)}) ist höher als das Parkhaus (${eur.format(garage)}).`;
+    else{
+      const kwMax=eMax/h, aMax=kwMax*1000/(U.ph*V);
+      be=`Lohnt sich bis <b>${num(eMax)} kWh ≈ ${num(kwMax)} kW</b>`+
+        (aMax>=16?`Auch mit 16 A (${ph}) bleibt es günstiger. `:aMax>=5?`Das sind höchstens ${Math.floor(aMax)} A (${ph}). `:`Das ist weniger als 5 A (${ph}) – mit dem kleinsten Ladestrom wird es schon teurer. `)+
+        `Jede kWh kostet ${eur.format(spread)} mehr als zu Hause: der kleinste Ladestrom ist immer am günstigsten.`;
+    }
+  }
+  $('be').innerHTML=be;
+}
+
+$('f').addEventListener('input',e=>{if(SAVED.includes(e.target.id)||e.target.id==='amp')save();calc()});
+for(const id of ['pu','du','ph'])$(id).addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const nh=Number(b.dataset.h);
+  if(id==='du'&&nh!==U.du){const d=val('dur');if(isFinite(d))$('dur').value=num(d*U.du/nh,2)}
+  setSeg(id,nh);save();calc()});
+$('f').addEventListener('submit',e=>e.preventDefault());
+calc();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
