@@ -199,7 +199,11 @@ for(const id of ['pu','du','ph'])$(id).addEventListener('click',e=>{
 $('f').addEventListener('submit',e=>e.preventDefault());
 setTimeout(()=>{const sp=document.getElementById('splash');if(sp)sp.remove()},2200);
 calc();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  const had=!!navigator.serviceWorker.controller;let done=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+}
 }
 </script>
 </body>
